@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="DeutschStart">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="color-scheme" content="dark light">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#020617">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' rx='14' fill='%23000000'/%3E%3Crect y='20' width='60' height='20' fill='%23DD0000'/%3E%3Crect y='40' width='60' height='20' rx='0' fill='%23FFCE00'/%3E%3Crect x='1' y='1' width='58' height='58' rx='13' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='2'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%23000000'/%3E%3Crect y='60' width='180' height='60' fill='%23DD0000'/%3E%3Crect y='120' width='180' height='60' fill='%23FFCE00'/%3E%3Crect x='2' y='2' width='176' height='176' rx='36' fill='none' stroke='rgba(255,255,255,0.22)' stroke-width='4'/%3E%3C/svg%3E">
     <title>DeutschStart Pro — Sıralı A1 Akademisi & Pratik Merkezi</title>
@@ -35,27 +37,58 @@
         :root {
             --sat: env(safe-area-inset-top, 0px);
             --sab: env(safe-area-inset-bottom, 0px);
+            --hdr-pad-top: max(0.6rem, env(safe-area-inset-top, 0px));
         }
-        html, body {
+        html {
+            background-color: #ffffff;
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: none;
-            overflow-x: hidden;
         }
-        .safe-top { padding-top: max(0.65rem, var(--sat)); }
+        html.dark {
+            background-color: #020617;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+            overflow-x: clip;
+            margin: 0;
+        }
+        .hdr-safe {
+            padding-top: var(--hdr-pad-top);
+            padding-bottom: 0.55rem;
+        }
         .safe-bottom { padding-bottom: max(0.55rem, var(--sab)); }
         .pb-nav-safe { padding-bottom: calc(5.8rem + var(--sab)); }
-
-        /* Glass Surfaces */
-        .glass {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+        .main-top-safe {
+            padding-top: calc(var(--hdr-pad-top) + 4.25rem);
         }
-        .dark .glass {
-            background: rgba(2, 6, 23, 0.88);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+        @media (min-width: 768px) {
+            .main-top-safe {
+                padding-top: 5rem;
+            }
+        }
+        .dict-sticky-top {
+            top: calc(var(--hdr-pad-top) + 3.2rem);
+        }
+        @media (min-width: 768px) {
+            .dict-sticky-top {
+                top: 3.7rem;
+            }
+        }
+        .toast-top-safe {
+            top: calc(var(--hdr-pad-top) + 3.8rem);
+        }
+
+        /* 100% Opaque Bars for iOS 26+ Liquid Glass Scroll-Edge Blur Prevention */
+        .solid-bar {
+            background-color: #ffffff;
+            -webkit-transform: translateZ(0);
+            transform: translateZ(0);
+        }
+        .dark .solid-bar {
+            background-color: #020617;
         }
 
         /* 3D Flashcard Flip */
@@ -115,6 +148,9 @@
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
 
+    <!-- Persistent Audio Element for iOS Safari / Standalone PWA Reliability -->
+    <audio id="tts-player" playsinline webkit-playsinline preload="none" referrerpolicy="no-referrer" class="hidden"></audio>
+
     <div class="min-h-screen flex flex-col md:flex-row">
 
         <!-- =================================================================
@@ -152,7 +188,7 @@
             <div class="p-3 border-t border-slate-100 dark:border-slate-800">
                 <button type="button" onclick="openSettingsModal()" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-extrabold transition-colors">
                     <span class="flex items-center gap-2.5"><span id="ico-gear-side"></span> Ayarlar</span>
-                    <span class="text-[10px] font-bold text-slate-400">v5.1</span>
+                    <span class="text-[10px] font-bold text-slate-400">v5.2</span>
                 </button>
             </div>
         </aside>
@@ -162,19 +198,19 @@
         ================================================================== -->
         <div class="flex-1 flex flex-col md:pl-64 min-h-screen min-w-0">
 
-            <!-- Sticky Top Header -->
-            <header class="sticky top-0 z-20 glass border-b border-slate-200/80 dark:border-slate-800 safe-top">
-                <div class="max-w-5xl mx-auto px-3.5 md:px-6 pb-2.5 flex items-center justify-between gap-2">
+            <!-- Fixed Solid Opaque Header (Prevents iOS 26+ Liquid Glass Top Blur) -->
+            <header class="fixed top-0 left-0 right-0 md:left-64 z-40 solid-bar border-b border-slate-200 dark:border-slate-800 hdr-safe">
+                <div class="max-w-5xl mx-auto px-3.5 md:px-6 h-11 flex items-center justify-between gap-2">
                     <!-- Mobile Brand / Title with German Flag Logo -->
-                    <div class="flex items-center gap-2 md:hidden min-w-0">
+                    <div class="flex items-center gap-2.5 md:hidden min-w-0">
                         <div class="w-8 h-8 rounded-xl overflow-hidden shadow ring-1 ring-white/25 shrink-0 flex flex-col">
                             <div class="flex-1 bg-[#000000]"></div>
                             <div class="flex-1 bg-[#DD0000]"></div>
                             <div class="flex-1 bg-[#FFCE00]"></div>
                         </div>
                         <div class="min-w-0">
-                            <h1 id="mobile-title" class="font-extrabold text-sm leading-none truncate">Ana Sayfa</h1>
-                            <p id="mobile-seq-ind" class="text-[10px] text-amber-500 font-bold mt-0.5 truncate">Sıralı Mod: Açık</p>
+                            <h1 id="mobile-title" class="font-extrabold text-sm leading-tight truncate">Ana Sayfa</h1>
+                            <p id="mobile-seq-ind" class="text-[10px] text-amber-500 font-bold leading-tight truncate">Sıralı Mod: Açık</p>
                         </div>
                     </div>
                     <!-- Desktop Title -->
@@ -184,10 +220,10 @@
 
                     <!-- Stats & Quick Controls -->
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <div class="flex items-center gap-1 bg-orange-500/10 text-orange-500 px-2.5 py-1.5 rounded-full border border-orange-500/20 text-xs font-extrabold" title="Günlük Seri">
+                        <div class="flex items-center gap-1 bg-orange-500/15 text-orange-500 px-2.5 py-1.5 rounded-full border border-orange-500/25 text-xs font-extrabold" title="Günlük Seri">
                             🔥 <span id="hdr-streak">1</span>
                         </div>
-                        <div class="flex items-center gap-1 bg-amber-500/10 text-amber-500 px-2.5 py-1.5 rounded-full border border-amber-500/20 text-xs font-extrabold" title="Toplam XP">
+                        <div class="flex items-center gap-1 bg-amber-500/15 text-amber-500 px-2.5 py-1.5 rounded-full border border-amber-500/25 text-xs font-extrabold" title="Toplam XP">
                             ⚡ <span id="hdr-xp">0</span>
                         </div>
                         <button type="button" onclick="openSettingsModal()" aria-label="Ayarlar" class="md:hidden w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
@@ -198,14 +234,14 @@
             </header>
 
             <!-- Dynamic Main View -->
-            <main id="main-view" class="flex-1 max-w-5xl w-full mx-auto px-3.5 md:px-6 pt-4 md:pt-6 pb-nav-safe md:pb-12 fade-in min-w-0"></main>
+            <main id="main-view" class="flex-1 max-w-5xl w-full mx-auto px-3.5 md:px-6 main-top-safe pb-nav-safe md:pb-12 fade-in min-w-0"></main>
         </div>
     </div>
 
     <!-- =================================================================
-         MOBILE BOTTOM NAVIGATION (5 Clean Tabs, safe-area-inset-bottom)
+         MOBILE BOTTOM NAVIGATION (5 Clean Tabs, Solid Opaque)
     ================================================================== -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-200/80 dark:border-slate-800 safe-bottom">
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 solid-bar border-t border-slate-200 dark:border-slate-800 safe-bottom">
         <div class="grid grid-cols-5 px-1 pt-1" id="mobile-nav"></div>
     </nav>
 
@@ -257,8 +293,8 @@
                     <div>
                         <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1.5">Ses Motoru</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" onclick="setAudioEngine('online')" id="btn-eng-online" class="py-2.5 px-2.5 rounded-xl text-[11px] font-extrabold border transition-all">Doğal Çevrimiçi (Önerilen)</button>
-                            <button type="button" onclick="setAudioEngine('local')" id="btn-eng-local" class="py-2.5 px-2.5 rounded-xl text-[11px] font-extrabold border transition-all">Cihaz Sesi (Çevrimdışı)</button>
+                            <button type="button" onclick="setAudioEngine('local')" id="btn-eng-local" class="py-2.5 px-2.5 rounded-xl text-[11px] font-extrabold border transition-all">Cihaz Sesi (iPhone Önerilen)</button>
+                            <button type="button" onclick="setAudioEngine('online')" id="btn-eng-online" class="py-2.5 px-2.5 rounded-xl text-[11px] font-extrabold border transition-all">Doğal Çevrimiçi</button>
                         </div>
                     </div>
                     <div>
@@ -274,11 +310,21 @@
                         <label class="text-[11px] font-bold text-slate-500 dark:text-slate-400 block mb-1.5">Cihazdaki Almanca Sesler</label>
                         <select id="voice-select" onchange="setSelectedVoice(this.value)"
                                 class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+                        <p id="audio-diag" class="text-[10px] text-slate-500 dark:text-slate-400 mt-1.5 leading-snug"></p>
                     </div>
-                    <button type="button" onclick="speakText('Hallo! Guten Morgen. Ich lerne Deutsch.', this)"
-                            class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition-colors">
-                        ▶ Test Et (Hallo!)
-                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="testLocalAudio(this)"
+                                class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] transition-colors">
+                            ▶ Cihaz Sesini Test Et
+                        </button>
+                        <button type="button" onclick="testOnlineAudio(this)"
+                                class="py-2.5 px-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-extrabold text-[11px] transition-colors">
+                            ▶ Çevrimiçi Test Et
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-amber-600 dark:text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-xl p-2.5 leading-relaxed">
+                        <b>iPhone ipucu:</b> Yan taraftaki <b>sessiz mod</b> kapalı ve medya sesi açık olmalı. Daha doğal bir ses için: <i>Ayarlar → Erişilebilirlik → Sözlü İçerik → Sesler → Almanca</i> bölümünden <b>Anna (Gelişmiş)</b> sesini indirebilirsin.
+                    </p>
                 </div>
 
                 <!-- 2. Sıralı Mod -->
@@ -316,7 +362,7 @@
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[10000] bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold opacity-0 pointer-events-none transition-all duration-300 -translate-y-2 whitespace-nowrap max-w-[92vw] truncate">
+    <div id="toast" class="fixed toast-top-safe left-1/2 -translate-x-1/2 z-[10000] bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-extrabold opacity-0 pointer-events-none transition-all duration-300 -translate-y-2 whitespace-nowrap max-w-[92vw] truncate">
         <span id="toast-msg"></span>
     </div>
 
@@ -337,6 +383,11 @@
             lock: `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 018 0v4"/></svg>`,
             gear: `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>`
         };
+
+        function isIOSDevice() {
+            return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        }
 
         function fullGerman(w) {
             if (!w) return '';
@@ -2183,7 +2234,8 @@
                 artQuery: '',
                 dictQuery: '',
                 dictTypeFilter: 'all',
-                audioSettings: { engine: 'online', rate: 0.85, voiceName: '' }
+                audioFixV52: true,
+                audioSettings: { engine: isIOSDevice() ? 'local' : 'online', rate: 0.85, voiceName: '' }
             };
         }
 
@@ -2191,9 +2243,12 @@
 
         function applyTheme() {
             const isDark = state.theme !== 'light';
+            const color = isDark ? '#020617' : '#ffffff';
             document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.style.backgroundColor = color;
+            document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
             const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', isDark ? '#0f172a' : '#f8fafc');
+            if (meta) meta.setAttribute('content', color);
         }
 
         function loadState() {
@@ -2214,12 +2269,16 @@
                         unitQuiz: parsed.unitQuiz || {},
                         session: null
                     };
+                    // One-time v5.2 fix: switch existing iPhone users to reliable native voice
+                    if (isIOSDevice() && !parsed.audioFixV52) {
+                        state.audioSettings.engine = 'local';
+                        state.audioFixV52 = true;
+                    }
                 } else {
                     state = defaults;
                 }
                 const today = todayStr();
                 if (state.dailyDate !== today) {
-                    // Gün değiştiyse günlük sayacı sıfırla ve seriyi güncelle
                     const prev = new Date(state.lastStudyDate + 'T00:00:00');
                     const cur = new Date(today + 'T00:00:00');
                     const diffDays = Math.round((cur - prev) / 86400000);
@@ -2277,7 +2336,7 @@
             toastTimer = setTimeout(() => {
                 el.classList.add('opacity-0', '-translate-y-2');
                 el.classList.remove('opacity-100', 'translate-y-0');
-            }, 2400);
+            }, 2800);
         }
 
         function shuffle(arr) {
@@ -2445,47 +2504,129 @@
         }
 
         /* =====================================================================
-           7. DUAL-ENGINE GERMAN TTS (ONLINE + RANKED LOCAL FALLBACK)
+           7. iOS-BULLETPROOF DUAL-ENGINE GERMAN TTS
+              - Uses navigator.audioSession.type = 'playback' (iOS 17–26)
+              - Unlocks AudioContext synchronously on user tap
+              - Reuses persistent <audio id="tts-player" playsinline>
+              - Prevents iOS speechSynthesis cancel-before-speak & GC bugs
+              - Filters out novelty Apple voices
         ===================================================================== */
         let rankedVoices = [];
-        let activeAudio = null;
+        let audioCtx = null;
         let dialogueToken = 0;
+        let onlineTimeout = null;
+        let onlineFallbackToastShown = false;
+        let speechSafetyTimer = null;
+        let ttsUnlocked = false;
+        window.__activeUtterance = null;
+
+        const NOVELTY_VOICES = /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|fred|junior|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
+
+        function getPlayer() {
+            return document.getElementById('tts-player');
+        }
+
+        function setAudioSessionPlayback() {
+            try {
+                if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+                    navigator.audioSession.type = 'playback';
+                }
+            } catch (e) {}
+        }
+
+        function unlockAudioContext() {
+            setAudioSessionPlayback();
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!audioCtx) audioCtx = new AC();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                if (!ttsUnlocked) {
+                    const buf = audioCtx.createBuffer(1, 1, 22050);
+                    const src = audioCtx.createBufferSource();
+                    src.buffer = buf;
+                    src.connect(audioCtx.destination);
+                    src.start(0);
+                    ttsUnlocked = true;
+                }
+            } catch (e) {}
+        }
+
+        function primeSpeechSynthesis() {
+            try {
+                if (!('speechSynthesis' in window)) return;
+                if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
+                    const u = new SpeechSynthesisUtterance(' ');
+                    u.lang = 'de-DE';
+                    u.volume = 0;
+                    window.__activeUtterance = u;
+                    window.speechSynthesis.speak(u);
+                }
+            } catch (e) {}
+        }
+
+        // First gesture unlocks iOS audio session cleanly
+        document.addEventListener('pointerdown', () => {
+            unlockAudioContext();
+            if ('speechSynthesis' in window) loadVoices();
+        }, { once: true, passive: true, capture: true });
 
         function setSpeakingVisual(btn, on) {
             if (!btn || !btn.classList) return;
             btn.classList.toggle('speaking-active', on);
         }
 
+        function updateAudioDiag() {
+            const diag = document.getElementById('audio-diag');
+            if (!diag) return;
+            if (!('speechSynthesis' in window)) {
+                diag.textContent = 'Bu tarayıcı cihaz ses sentezini desteklemiyor.';
+                return;
+            }
+            if (rankedVoices.length) {
+                const pick = rankedVoices.find(v => v.name === state.audioSettings.voiceName) || rankedVoices[0];
+                diag.textContent = `${rankedVoices.length} Almanca ses bulundu • Seçili: ${pick.name}`;
+            } else {
+                diag.textContent = 'Özel Almanca ses listelenmedi; sistem varsayılan de-DE sesi denenecek.';
+            }
+        }
+
         function loadVoices() {
             try {
-                if (!('speechSynthesis' in window)) return;
+                if (!('speechSynthesis' in window)) { updateAudioDiag(); return; }
                 const voices = window.speechSynthesis.getVoices() || [];
                 const deVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('de'));
+                const cleanDe = deVoices.filter(v => !NOVELTY_VOICES.test(v.name || ''));
+                const pool = cleanDe.length ? cleanDe : deVoices;
                 const score = (v) => {
                     const n = (v.name || '').toLowerCase();
                     let s = 0;
-                    if (v.lang && v.lang.toLowerCase() === 'de-de') s += 10;
-                    if (n.includes('natural') || n.includes('neural') || n.includes('enhanced') || n.includes('premium')) s += 40;
+                    if (v.lang && v.lang.toLowerCase() === 'de-de') s += 15;
+                    if (n.includes('enhanced') || n.includes('premium') || n.includes('natural') || n.includes('neural')) s += 45;
+                    if (n.includes('siri')) s += 35;
                     if (n.includes('google')) s += 30;
-                    if (n.includes('anna') || n.includes('markus') || n.includes('petra') || n.includes('katja') || n.includes('conrad')) s += 20;
+                    if (n.includes('anna') || n.includes('helena') || n.includes('martin') || n.includes('markus') || n.includes('petra') || n.includes('viktor') || n.includes('katja') || n.includes('conrad')) s += 25;
                     if (n.includes('microsoft')) s += 15;
-                    if (v.localService) s += 5;
+                    if (v.localService) s += 8;
                     return s;
                 };
-                rankedVoices = deVoices.sort((a, b) => score(b) - score(a));
-                if (!state.audioSettings.voiceName && rankedVoices.length) {
+                rankedVoices = pool.sort((a, b) => score(b) - score(a));
+                if (rankedVoices.length && (!state.audioSettings.voiceName || !rankedVoices.some(v => v.name === state.audioSettings.voiceName))) {
                     state.audioSettings.voiceName = rankedVoices[0].name;
                 }
                 const sel = document.getElementById('voice-select');
                 if (sel) {
                     if (!rankedVoices.length) {
-                        sel.innerHTML = `<option value="">Cihazda Almanca ses bulunamadı (Çevrimiçi önerilir)</option>`;
+                        sel.innerHTML = `<option value="">Sistem Varsayılanı (de-DE)</option>`;
                     } else {
                         sel.innerHTML = rankedVoices.map(v =>
                             `<option value="${v.name.replace(/"/g, '&quot;')}" ${v.name === state.audioSettings.voiceName ? 'selected' : ''}>${v.name} (${v.lang})</option>`
                         ).join('');
                     }
                 }
+                updateAudioDiag();
             } catch (err) {
                 console.warn('Ses listesi yüklenemedi:', err);
             }
@@ -2497,37 +2638,139 @@
 
         function stopAudio() {
             dialogueToken++;
-            if (activeAudio) {
-                try { activeAudio.pause(); activeAudio.src = ''; } catch (e) {}
-                activeAudio = null;
+            clearTimeout(onlineTimeout);
+            clearTimeout(speechSafetyTimer);
+            const player = getPlayer();
+            if (player) {
+                try {
+                    player.onended = null;
+                    player.onerror = null;
+                    player.onloadedmetadata = null;
+                    player.pause();
+                    player.currentTime = 0;
+                } catch (e) {}
             }
             if ('speechSynthesis' in window) {
-                try { window.speechSynthesis.cancel(); } catch (e) {}
+                try {
+                    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                        window.speechSynthesis.cancel();
+                    }
+                } catch (e) {}
             }
+            window.__activeUtterance = null;
             document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
             document.querySelectorAll('.dlg-line-active').forEach(el => el.classList.remove('dlg-line-active', 'ring-2', 'ring-amber-500'));
         }
 
         function speakLocal(text, rate, btn, onDone = null) {
+            clearTimeout(speechSafetyTimer);
+            unlockAudioContext();
             try {
                 if (!('speechSynthesis' in window)) {
                     setSpeakingVisual(btn, false);
+                    showToast('Bu cihazda ses sentezi desteklenmiyor.');
                     if (onDone) onDone();
                     return;
                 }
-                window.speechSynthesis.cancel();
+                // Avoid cancel-right-before-speak silence bug on iOS Safari
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+
+                if (!rankedVoices.length) loadVoices();
                 const u = new SpeechSynthesisUtterance(text);
                 u.lang = 'de-DE';
                 u.rate = rate;
-                if (!rankedVoices.length) loadVoices();
+                u.volume = 1;
                 const pick = rankedVoices.find(v => v.name === state.audioSettings.voiceName) || rankedVoices[0];
                 if (pick) u.voice = pick;
-                u.onend = () => { setSpeakingVisual(btn, false); if (onDone) onDone(); };
-                u.onerror = () => { setSpeakingVisual(btn, false); if (onDone) onDone(); };
+
+                let finished = false;
+                const finish = () => {
+                    if (finished) return;
+                    finished = true;
+                    clearTimeout(speechSafetyTimer);
+                    setSpeakingVisual(btn, false);
+                    if (window.__activeUtterance === u) window.__activeUtterance = null;
+                    if (onDone) onDone();
+                };
+                u.onend = finish;
+                u.onerror = () => finish();
+
+                window.__activeUtterance = u;
                 window.speechSynthesis.speak(u);
+                // Safety resume for iOS paused state + timeout for stuck visual ring
+                try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch (e) {}
+                const maxMs = Math.max(4500, Math.min(20000, text.length * 140));
+                speechSafetyTimer = setTimeout(finish, maxMs);
             } catch (err) {
                 setSpeakingVisual(btn, false);
                 if (onDone) onDone();
+            }
+        }
+
+        function speakOnline(text, rate, btn, onDone = null, allowFallback = true) {
+            clearTimeout(onlineTimeout);
+            unlockAudioContext();
+            const player = getPlayer();
+            if (!player || text.length > 180) {
+                if (allowFallback) speakLocal(text, rate, btn, onDone);
+                else { setSpeakingVisual(btn, false); if (onDone) onDone(); }
+                return;
+            }
+            let failed = false;
+            const fallback = () => {
+                if (failed) return;
+                failed = true;
+                clearTimeout(onlineTimeout);
+                try {
+                    player.onended = null;
+                    player.onerror = null;
+                    player.onloadedmetadata = null;
+                    player.pause();
+                } catch (e) {}
+                if (allowFallback) {
+                    if (!onlineFallbackToastShown) {
+                        onlineFallbackToastShown = true;
+                        showToast('Çevrimiçi ses açılamadı, cihaz sesi deneniyor.');
+                    }
+                    speakLocal(text, rate, btn, onDone);
+                } else {
+                    setSpeakingVisual(btn, false);
+                    showToast('Çevrimiçi ses şu an çalınamıyor. Cihaz Sesini kullan.');
+                    if (onDone) onDone();
+                }
+            };
+
+            const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=de&client=tw-ob&q=${encodeURIComponent(text)}`;
+            player.onended = () => {
+                clearTimeout(onlineTimeout);
+                setSpeakingVisual(btn, false);
+                if (onDone) onDone();
+            };
+            player.onerror = fallback;
+            player.onloadedmetadata = () => {
+                try { player.playbackRate = rate; } catch (e) {}
+            };
+            try {
+                player.referrerPolicy = 'no-referrer';
+                player.src = url;
+                player.defaultPlaybackRate = rate;
+                player.load();
+                const p = player.play();
+                onlineTimeout = setTimeout(() => {
+                    if (player.paused || player.currentTime === 0) fallback();
+                }, 3500);
+                if (p && typeof p.then === 'function') {
+                    p.then(() => {
+                        try { player.playbackRate = rate; } catch (e) {}
+                    }).catch(fallback);
+                }
+            } catch (err) {
+                fallback();
             }
         }
 
@@ -2536,34 +2779,32 @@
             if (!clean) { if (onDone) onDone(); return; }
             const rate = customRate || (state.audioSettings && state.audioSettings.rate) || 0.85;
 
-            if (activeAudio) {
-                try { activeAudio.pause(); activeAudio.src = ''; } catch (e) {}
-                activeAudio = null;
+            clearTimeout(onlineTimeout);
+            clearTimeout(speechSafetyTimer);
+            const player = getPlayer();
+            if (player) {
+                try { player.onended = null; player.onerror = null; player.pause(); } catch (e) {}
             }
-            if ('speechSynthesis' in window) {
-                try { window.speechSynthesis.cancel(); } catch (e) {}
-            }
+            document.querySelectorAll('.speaking-active').forEach(el => el.classList.remove('speaking-active'));
             setSpeakingVisual(btn, true);
 
             if (state.audioSettings && state.audioSettings.engine === 'online' && clean.length <= 180) {
-                try {
-                    const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=de&client=tw-ob&q=${encodeURIComponent(clean)}`;
-                    const audio = new Audio(url);
-                    audio.playbackRate = rate;
-                    activeAudio = audio;
-                    audio.onended = () => { setSpeakingVisual(btn, false); if (onDone) onDone(); };
-                    audio.onerror = () => speakLocal(clean, rate, btn, onDone);
-                    const p = audio.play();
-                    if (p && typeof p.catch === 'function') {
-                        p.catch(() => speakLocal(clean, rate, btn, onDone));
-                    }
-                    return;
-                } catch (err) {
-                    speakLocal(clean, rate, btn, onDone);
-                    return;
-                }
+                speakOnline(clean, rate, btn, onDone, true);
+                return;
             }
             speakLocal(clean, rate, btn, onDone);
+        }
+
+        function testLocalAudio(btn) {
+            stopAudio();
+            setSpeakingVisual(btn, true);
+            speakLocal('Hallo! Guten Morgen. Ich lerne Deutsch.', state.audioSettings.rate || 0.85, btn);
+        }
+
+        function testOnlineAudio(btn) {
+            stopAudio();
+            setSpeakingVisual(btn, true);
+            speakOnline('Hallo! Guten Morgen. Ich lerne Deutsch.', state.audioSettings.rate || 0.85, btn, null, false);
         }
 
         function playDialogue(unitId, dIdx, btn) {
@@ -2575,6 +2816,7 @@
                 btn.innerHTML = btn.dataset.origLabel || '▶ Tümünü Dinle';
                 return;
             }
+            unlockAudioContext();
             const myToken = ++dialogueToken;
             const lines = u.dialogues[dIdx].lines;
             let i = 0;
@@ -2639,6 +2881,7 @@
             if (wc) wc.textContent = WORDS.length;
             const rb = document.getElementById('btn-reset-progress');
             if (rb) { rb.dataset.armed = '0'; rb.textContent = 'İlerlemeyi Sıfırla'; }
+            updateAudioDiag();
         }
 
         function handleResetProgress() {
@@ -2654,9 +2897,9 @@
             location.reload();
         }
         function closeAudioModal() { document.getElementById('audio-modal-backdrop').classList.add('hidden'); }
-        function setAudioEngine(e) { state.audioSettings.engine = e; saveState(); openAudioModal(); }
+        function setAudioEngine(e) { state.audioSettings.engine = e; state.audioFixV52 = true; saveState(); openAudioModal(); }
         function setSpeechRate(r) { state.audioSettings.rate = r; saveState(); openAudioModal(); }
-        function setSelectedVoice(n) { state.audioSettings.voiceName = n; saveState(); }
+        function setSelectedVoice(n) { state.audioSettings.voiceName = n; saveState(); updateAudioDiag(); }
 
         /* =====================================================================
            9. BULLETPROOF QUICK-LOOKUP MODAL (4 Close Methods)
@@ -2734,10 +2977,6 @@
         function updateChrome() {
             document.getElementById('hdr-streak').textContent = state.streak;
             document.getElementById('hdr-xp').textContent = `${state.xp} XP`;
-            const al = document.getElementById('sidebar-audio-label');
-            if (al) al.textContent = state.audioSettings.engine === 'online' ? 'Çevrimiçi' : 'Cihaz';
-            const sl = document.getElementById('sidebar-seq-label');
-            if (sl) sl.textContent = state.sequentialMode ? 'Açık' : 'Kapalı';
             const mi = document.getElementById('mobile-seq-ind');
             if (mi) mi.textContent = `Sıralı Mod: ${state.sequentialMode ? 'Açık' : 'Kapalı'}`;
             const wc = state.weakItems.length;
@@ -3346,6 +3585,8 @@
         }
 
         function startSession(mode) {
+            unlockAudioContext();
+            if (mode === 'listen' || mode === 'mixed') primeSpeechSynthesis();
             if (mode === 'weak') {
                 if (!state.weakItems.length) { showToast('Harika! Bekleyen eksik soru yok.'); return; }
                 state.activeTab = 'weak';
@@ -3386,6 +3627,7 @@
         }
 
         function exitSession() {
+            stopAudio();
             state.session = null;
             render();
         }
@@ -3881,11 +4123,11 @@
         }
 
         /* =====================================================================
-           17. SÖZLÜK (180+ A1 WORDS)
+           17. SÖZLÜK (500+ A1 WORDS)
         ===================================================================== */
         function renderDict(view) {
             view.innerHTML = `
-                <div class="sticky top-[58px] z-10 bg-slate-50/95 dark:bg-slate-950/95 pb-3 pt-1 backdrop-blur-sm">
+                <div class="sticky dict-sticky-top z-10 bg-slate-50 dark:bg-slate-950 pb-3 pt-1">
                     <input type="text" value="${state.dictQuery}" oninput="state.dictQuery=this.value; updateDictList();" placeholder="Almanca, Türkçe veya örnek cümle ara..." class="w-full min-h-[46px] px-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
                     <div class="flex gap-1.5 overflow-x-auto no-scrollbar mt-2.5">
                         ${['all', 'isim', 'fiil', 'sıfat', 'edat', 'zamir', 'zarf', 'sayı', 'soru', 'ifade', 'zaman', 'bağlaç'].map(t => `<button type="button" onclick="state.dictTypeFilter='${t}'; render();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border ${state.dictTypeFilter === t ? 'bg-amber-500 text-slate-950 border-transparent' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500'}">${t === 'all' ? `Tümü (${WORDS.length})` : t}</button>`).join('')}
